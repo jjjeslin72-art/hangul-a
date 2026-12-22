@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>노래방 K · 아이폰 실험</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--bg:#160a33;--card:#24124f;--ink:#f4efff;--mut:#b9abdf;--gold:#ffcc33;--ok:#2fbf71;--bad:#ff5a6e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,system-ui,"Apple SD Gothic Neo",sans-serif}
+main{max-width:640px;margin:0 auto;padding:18px 16px 60px}
+h1{font-size:28px;line-height:1.15;margin:6px 0 4px}
+.sub{color:var(--mut);margin:0 0 16px}
+section{background:var(--card);border-radius:16px;padding:16px;margin:0 0 14px}
+h2{font-size:18px;margin:0 0 8px}
+p{margin:6px 0}
+.warn{background:#3a1636;border-left:4px solid var(--bad);padding:10px 12px;border-radius:10px;color:#ffd6dc}
+input[type=text],select{width:100%;font-size:16px;padding:12px;border-radius:12px;border:0;background:#fff;color:#111}
+button{font:inherit;font-weight:700;border:0;border-radius:14px;padding:14px 16px;min-height:48px;cursor:pointer}
+.big{width:100%;font-size:18px;background:var(--gold);color:#1a063a}
+.sec{background:#3b2475;color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.row button{flex:1 1 30%}
+.on{outline:3px solid var(--gold);background:#5a3aa6}
+#yt{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden;margin-top:10px}
+#yt iframe{position:absolute;inset:0;width:100%;height:100%}
+label{display:block;margin-top:10px;color:var(--mut)}
+input[type=range]{width:100%;height:36px}
+#meter{height:14px;background:#120729;border-radius:8px;overflow:hidden;margin-top:8px}
+#bar{height:100%;width:0;background:linear-gradient(90deg,var(--ok),var(--gold),var(--bad))}
+.num{font-variant-numeric:tabular-nums;color:var(--gold)}
+textarea{width:100%;min-height:150px;font:13px/1.4 ui-monospace,monospace;border-radius:12px;padding:10px}
+.q{margin-top:14px}
+small{color:var(--mut)}
+</style>
+</head>
+<body>
+<main>
+<h1>🎤 노래방 K · 아이폰 실험</h1>
+<p class="sub">아이폰에서 <b>유튜브를 틀면서 마이크 소리를 스피커로</b> 낼 수 있는지 10분 만에 확인하는 페이지예요. 앱 설치는 필요 없어요.</p>
+
+<section>
+<p class="warn">⚠️ 처음엔 <b>아이폰 볼륨을 작게</b> 하세요. 삑 소리(하울링)가 나면 바로 <b>마이크 끄기</b>를 누르세요.</p>
+</section>
+
+<section>
+<h2>1. 유튜브 노래 틀기</h2>
+<p>유튜브 앱에서 노래방(MR) 영상 → <b>공유 → 링크 복사</b> → 아래에 붙여 넣기</p>
+<input id="link" type="text" placeholder="https://youtu.be/..." autocomplete="off">
+<div class="row"><button class="sec" id="load">▶ 불러오기</button></div>
+<div id="yt"><div id="player"></div></div>
+<small id="ytmsg">영상을 불러온 뒤 재생 버튼을 누르세요.</small>
+</section>
+
+<section>
+<h2>2. 마이크 켜기</h2>
+<label for="mode">오디오 모드 (처음엔 A로 해 보세요)</label>
+<select id="mode">
+<option value="auto">A · 기본</option>
+<option value="play-and-record">B · 재생+녹음</option>
+<option value="playback">C · 재생 우선</option>
+</select>
+<div class="row"><button class="big" id="mic">🎤 마이크 켜기</button></div>
+<div id="meter"><div id="bar"></div></div>
+<label for="vol">내 목소리 크기 <span class="num" id="volv">60</span></label>
+<input id="vol" type="range" min="0" max="150" value="60">
+<label for="echo">에코(울림) <span class="num" id="echov">15</span></label>
+<input id="echo" type="range" min="0" max="60" value="15">
+<p><small>기기 지연(참고): <span class="num" id="lat">마이크를 켜면 나와요</span></small></p>
+</section>
+
+<section>
+<h2>3. 확인하기 (눌러서 답해 주세요)</h2>
+<div class="q"><b>① 마이크를 켰을 때 유튜브 노래는?</b>
+<div class="row" data-q="youtube"><button class="sec">계속 나옴</button><button class="sec">멈춤</button><button class="sec">소리가 작아짐</button></div></div>
+<div class="q"><b>② 내 목소리는 어디서 나와요?</b>
+<div class="row" data-q="route"><button class="sec">아래 스피커 (크게)</button><button class="sec">귀 대는 곳 (작게)</button><button class="sec">안 나옴</button></div></div>
+<div class="q"><b>③ 목소리가 늦게 나와요?</b>
+<div class="row" data-q="delay"><button class="sec">거의 바로</button><button class="sec">조금 늦음</button><button class="sec">많이 늦어 노래 못함</button></div></div>
+<div class="q"><b>④ 이어폰·블루투스 스피커·TV(에어플레이)로도 해 봤어요?</b>
+<div class="row" data-q="external"><button class="sec">잘 됨</button><button class="sec">안 됨</button><button class="sec">안 해 봄</button></div></div>
+<div class="q"><b>⑤ 다른 모드(B, C)로 바꾸면 달라져요?</b>
+<div class="row" data-q="modes"><button class="sec">B가 더 좋음</button><button class="sec">C가 더 좋음</button><button class="sec">똑같음 / 안 해 봄</button></div></div>
+</section>
+
+<section>
+<h2>4. 결과 보내기</h2>
+<div class="row"><button class="big" id="copy">📋 결과 복사하기</button></div>
+<p><small id="copymsg">복사한 뒤 Claude 채팅에 붙여 넣어 주세요.</small></p>
+<textarea id="out" readonly></textarea>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const ans={};
+let ctx=null,stream=null,src=null,gain=null,delay=null,fb=null,wet=null,an=null,raf=0,player=null,micOn=false;
+
+/* ---------- 유튜브 ---------- */
+function vid(u){
+  u=(u||'').trim();
+  const m=u.match(/(?:youtu\.be\/|v=|shorts\/|embed\/|live\/)([A-Za-z0-9_-]{11})/);
+  if(m)return m[1];
+  if(/^[A-Za-z0-9_-]{11}$/.test(u))return u;
+  return null;
+}
+let apiReady=false,pending=null;
+window.onYouTubeIframeAPIReady=()=>{apiReady=true;if(pending){make(pending);pending=null}};
+function make(id){
+  if(player){player.loadVideoById(id);return}
+  player=new YT.Player('player',{videoId:id,playerVars:{playsinline:1,rel:0},
+    events:{onError:e=>{$('ytmsg').textContent='이 영상은 다른 곳에서 재생할 수 없게 막혀 있어요. 다른 노래방 영상으로 해 보세요. (오류 '+e.data+')';ans.ytError=e.data},
+            onReady:()=>{$('ytmsg').textContent='영상 위 ▶ 를 눌러 재생하세요.'}}});
+}
+$('load').addEventListener('click',()=>{
+  const id=vid($('link').value);
+  if(!id){$('ytmsg').textContent='유튜브 링크를 확인해 주세요.';return}
+  if(!window.YT||!apiReady){
+    pending=id;
+    if(!document.getElementById('ytapi')){const s=document.createElement('script');s.id='ytapi';s.src='https://www.youtube.com/iframe_api';document.body.appendChild(s)}
+    $('ytmsg').textContent='불러오는 중…';
+  } else make(id);
+});
+
+/* ---------- 마이크 ---------- */
+function setVol(){const v=+$('vol').value;$('volv').textContent=v;if(gain)gain.gain.value=v/100}
+function setEcho(){const e=+$('echo').value;$('echov').textContent=e;if(wet){wet.gain.value=e/100;fb.gain.value=Math.min(0.6,e/100)}}
+$('vol').addEventListener('input',setVol);$('echo').addEventListener('input',setEcho);
+
+async function start(){
+  try{
+    const mode=$('mode').value;
+    if(navigator.audioSession){try{navigator.audioSession.type=mode}catch(e){}}
+    ans.mode=mode;ans.audioSessionApi=!!navigator.audioSession;
+    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    const AC=window.AudioContext||window.webkitAudioContext;
+    ctx=new AC({latencyHint:'interactive'});
+    await ctx.resume();
+    src=ctx.createMediaStreamSource(stream);
+    gain=ctx.createGain();
+    delay=ctx.createDelay(1);delay.delayTime.value=0.18;
+    fb=ctx.createGain();wet=ctx.createGain();
+    an=ctx.createAnalyser();an.fftSize=512;
+    src.connect(gain);gain.connect(ctx.destination);gain.connect(an);
+    gain.connect(delay);delay.connect(fb);fb.connect(delay);delay.connect(wet);wet.connect(ctx.destination);
+    setVol();setEcho();
+    const ms=x=>x==null||isNaN(x)?'-':Math.round(x*1000)+'ms';
+    ans.baseLatency=ms(ctx.baseLatency);ans.outputLatency=ms(ctx.outputLatency);ans.sampleRate=ctx.sampleRate;
+    $('lat').textContent='기본 '+ans.baseLatency+' · 출력 '+ans.outputLatency+' · '+ctx.sampleRate+'Hz';
+    micOn=true;$('mic').textContent='⏹ 마이크 끄기';
+    const buf=new Uint8Array(an.fftSize);
+    const loop=()=>{an.getByteTimeDomainData(buf);let p=0;for(const b of buf)p=Math.max(p,Math.abs(b-128));$('bar').style.width=Math.min(100,p/128*160)+'%';raf=requestAnimationFrame(loop)};loop();
+  }catch(e){
+    ans.micError=(e&&e.name)||String(e);
+    $('lat').textContent='마이크를 켤 수 없어요: '+ans.micError+' (설정 → Safari → 마이크 허용 확인)';
+  }
+}
+function stop(){
+  cancelAnimationFrame(raf);$('bar').style.width='0';
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  if(ctx)ctx.close();
+  ctx=stream=null;micOn=false;$('mic').textContent='🎤 마이크 켜기';
+}
+$('mic').addEventListener('click',()=>{micOn?stop():start()});
+
+/* ---------- 답 ---------- */
+document.querySelectorAll('[data-q]').forEach(row=>{
+  row.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+    row.querySelectorAll('button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');ans[row.dataset.q]=b.textContent;render();
+  }));
+});
+function render(){
+  const lines=['[노래방 K 아이폰 실험 결과]',
+    '기기: '+navigator.userAgent,
+    '오디오 모드: '+(ans.mode||'-')+' (audioSession API '+(ans.audioSessionApi?'있음':'없음')+')',
+    '지연: 기본 '+(ans.baseLatency||'-')+' / 출력 '+(ans.outputLatency||'-')+' / '+(ans.sampleRate||'-')+'Hz',
+    '① 유튜브: '+(ans.youtube||'-'),
+    '② 목소리 위치: '+(ans.route||'-'),
+    '③ 지연 느낌: '+(ans.delay||'-'),
+    '④ 이어폰·블루투스·TV: '+(ans.external||'-'),
+    '⑤ 모드 비교: '+(ans.modes||'-')];
+  if(ans.micError)lines.push('마이크 오류: '+ans.micError);
+  if(ans.ytError)lines.push('유튜브 오류: '+ans.ytError);
+  $('out').value=lines.join('\n');
+}
+render();
+$('copy').addEventListener('click',async()=>{
+  render();
+  try{await navigator.clipboard.writeText($('out').value);$('copymsg').textContent='✅ 복사됐어요! Claude 채팅에 붙여 넣어 주세요.'}
+  catch(e){$('out').focus();$('out').select();$('copymsg').textContent='아래 글을 길게 눌러 전체 선택 → 복사해 주세요.'}
+});
+}
+</script>
+</body>
+</html>
